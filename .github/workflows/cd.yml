@@ -9,6 +9,9 @@ jobs:
   docker:
     name: Publish Docker image
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
 
     steps:
       - name: Checkout Repo
