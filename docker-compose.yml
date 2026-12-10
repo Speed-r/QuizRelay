@@ -1,0 +1,18 @@
+# Quiz-Relay - für Portainer "Stack aus Git-Repository" (wird beim Deploy gebaut)
+services:
+  quiz-relay:
+    build: .
+    container_name: quiz-relay
+    restart: unless-stopped
+    environment:
+      # Schlüssel NICHT ins Git schreiben, sondern in Portainer unter "Environment variables" setzen.
+      # Mehrere Schlüssel mit Komma trennen (je Quiz-Runde einer).
+      QUIZ_KEYS: ${QUIZ_KEYS:?Bitte QUIZ_KEYS in Portainer als Umgebungsvariable setzen}
+      PORT: "3000"
+    ports:
+      - "${RELAY_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
