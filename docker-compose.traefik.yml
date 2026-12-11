@@ -1,0 +1,37 @@
+# Quiz-Relay hinter Traefik (Zertifikat per Let's Encrypt, kein Port nach außen nötig).
+# In Portainer als Compose-Pfad "docker-compose.traefik.yml" angeben.
+#
+# Umgebungsvariablen (in Portainer beim Stack eintragen):
+#   QUIZ_KEYS          geheimer Schlüssel (Pflicht)
+#   RELAY_HOST         Subdomain, z.B. kamera.deinedomain.de (Pflicht, DNS muss auf den Server zeigen)
+#   TRAEFIK_NETWORK    Docker-Netzwerk von Traefik            (Standard: proxy)
+#   TRAEFIK_ENTRYPOINT HTTPS-Entrypoint von Traefik           (Standard: websecure)
+#   TRAEFIK_RESOLVER   Name des certresolvers in Traefik      (Standard: letsencrypt)
+services:
+  quiz-relay:
+    build: .
+    container_name: quiz-relay
+    restart: unless-stopped
+    environment:
+      QUIZ_KEYS: ${QUIZ_KEYS:?Bitte QUIZ_KEYS in Portainer als Umgebungsvariable setzen}
+      PORT: "3000"
+    networks:
+      - traefik
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK:-proxy}
+      - traefik.http.routers.quizrelay.rule=Host(`${RELAY_HOST:?Bitte RELAY_HOST setzen}`)
+      - traefik.http.routers.quizrelay.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.quizrelay.tls=true
+      - traefik.http.routers.quizrelay.tls.certresolver=${TRAEFIK_RESOLVER:-letsencrypt}
+      - traefik.http.services.quizrelay.loadbalancer.server.port=3000
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  traefik:
+    external: true
+    name: ${TRAEFIK_NETWORK:-proxy}

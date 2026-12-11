@@ -58,7 +58,14 @@ Installation (Variante B: Portainer)
   3. Inhalt von docker-compose.portainer.yml einfügen, Schlüssel eintragen
   4. Deploy the stack
 
-Reverse Proxy
+Mit Traefik (Zertifikat automatisch)
+  Statt docker-compose.yml den Compose-Pfad "docker-compose.traefik.yml" nehmen.
+  Umgebungsvariablen im Stack: QUIZ_KEYS, RELAY_HOST (z.B. kamera.deinedomain.de),
+  bei Bedarf TRAEFIK_NETWORK (Standard "proxy"), TRAEFIK_ENTRYPOINT (Standard
+  "websecure"), TRAEFIK_RESOLVER (Standard "letsencrypt") - Namen wie in der
+  eigenen Traefik-Konfiguration. Die Subdomain muss per DNS auf den Server zeigen.
+
+Reverse Proxy (anderer Proxy)
   - Domain -> http://quiz-relay:3000 (gleiches Docker-Netzwerk) oder
     http://SERVER-IP:3000
   - https/Zertifikat über den Proxy (z.B. Let's Encrypt)
